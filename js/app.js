@@ -302,6 +302,9 @@
   let timers = [], seen = false;
 
   function renderSteps(mode) {
+    const notice = (C.transitNotice || {})[mode];
+    $('#transitNotice').hidden = !notice;
+    $('#transitNotice').innerHTML = notice ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3 h10 l-1 7 a4 4 0 0 1 -8 0 z" fill="#F6DAD3"/><path d="M12 14 v6 M8.5 20.5 h7"/></svg><span>${notice}</span>` : '';
     $('#steps').innerHTML = C.transit[mode]
       .map((t, i) => `<li><span class="num">${i + 1}</span><span>${t}</span></li>`).join('');
   }

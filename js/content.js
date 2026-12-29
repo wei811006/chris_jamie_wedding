@@ -27,5 +27,9 @@ window.CONTENT = {
       '由<b>林森南路</b>進入飯店停車場 <span class="tbd">入口待確認</span>',
       '<span class="note">婚宴賓客停車優惠 <span class="tbd">時數待確認</span></span>'
     ]
+  },
+  // 交通分頁上方的醒目提醒（選填）：key 是 mrt / bus / car，沒有就不顯示
+  transitNotice: {
+    car: '婚宴有準備酒水，<b>建議搭乘大眾交通工具</b>前往'
   }
 };
