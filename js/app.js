@@ -15,7 +15,7 @@
     if (body.classList.contains('opening') || body.classList.contains('opened')) return;
     if (skip || reduce) return showInvite();
     body.classList.add('opening');
-    timer = setTimeout(showInvite, 2500);
+    timer = setTimeout(showInvite, 4300);
   }
   $('#openBtn').addEventListener('click', () => open(false));
   $('#skipBtn').addEventListener('click', () => open(true));

@@ -90,22 +90,85 @@ button,input,textarea{font-family:inherit;color:inherit}
 .scene .veil{transform-box:fill-box;transform-origin:50% 0;animation:veil 6s ease-in-out infinite}
 @keyframes veil{0%,100%{transform:skewX(0)}50%{transform:skewX(-1.5deg)}}
 
-/* opening sequence (≈2.5s) */
-#seal,#flapFront,#flapBack,#card{transform-box:fill-box}
+/* ===== opening sequence: 拉信封 → 打開 → 紙飛機 → 一起飛走（≈4.3s） ===== */
+#seal,#flapFront,#flapBack,#plane,.who,#heave,.th,.sweat{transform-box:fill-box}
 #seal{transform-origin:center}
 #flapFront{transform-origin:50% 0}
 #flapBack{transform-origin:50% 100%;transform:scaleY(0)}
-.opening #seal{animation:sealOff .45s ease-in forwards}
-.opening #flapFront{animation:flapShut .3s .4s ease-in forwards}
-.opening #flapBack{animation:flapUp .32s .7s ease-out forwards}
-.opening #card{animation:cardUp .8s 1.0s cubic-bezier(.3,.8,.3,1) forwards}
-.opening .landing .btn,.opening .skip{opacity:0;pointer-events:none;transition:opacity .3s}
-.opening .landing{animation:away .6s 1.9s ease-in forwards}
-@keyframes sealOff{to{transform:scale(.2) rotate(-50deg);opacity:0}}
+.who{transform-origin:50% 100%;animation:idle 3.2s ease-in-out infinite}
+.who.jamie{animation-delay:-1.6s}
+@keyframes idle{0%,100%{translate:0 0}50%{translate:0 -3px}}
+#plane{transform-origin:center;opacity:0;transform:translate(300px,330px) scale(.3)}
+#plane .riders{opacity:0}
+#plane .wind{opacity:0}
+#heave{opacity:0;transform-origin:50% 100%}
+.sweat{opacity:0}
+.th{opacity:0;transform-origin:center}
+
+.opening .who{animation:none}
+/* 1. 跑到封蠟前 0–0.5s，2. 用力拉 0.5–1.6s，3. 封蠟彈開往後跌 1.6–2.1s，4. 跳上飛機 2.6–3.0s */
+.opening .who.chris{animation:chrisGo 3s linear forwards}
+.opening .who.jamie{animation:jamieGo 3s linear forwards}
+@keyframes chrisGo{
+  0%{transform:none}
+  5%{transform:translate(30px,-8px)}  10%{transform:translate(60px,0)} 15%{transform:translate(84px,-8px)} 17%{transform:translate(102px,0)}
+  20%{transform:translate(102px,0) rotate(-6deg)}
+  25%{transform:translate(96px,0) rotate(-13deg)} 30%{transform:translate(100px,0) rotate(-8deg)}
+  35%{transform:translate(94px,0) rotate(-15deg)} 40%{transform:translate(99px,0) rotate(-9deg)}
+  45%{transform:translate(92px,0) rotate(-16deg)} 52%{transform:translate(97px,0) rotate(-10deg)}
+  56%{transform:translate(70px,6px) rotate(-26deg)} 62%{transform:translate(64px,4px) rotate(-8deg)}
+  70%{transform:translate(64px,0) rotate(0)}
+  80%{transform:translate(64px,0) scaleY(.88)}
+  88%{transform:translate(105px,-230px) rotate(12deg) scale(.6);opacity:1}
+  96%{transform:translate(119px,-262px) rotate(14deg) scale(.45);opacity:0}
+  100%{transform:translate(119px,-262px) scale(.45);opacity:0}
+}
+@keyframes jamieGo{
+  0%{transform:none}
+  5%{transform:translate(-30px,-8px)} 10%{transform:translate(-60px,0)} 15%{transform:translate(-84px,-8px)} 17%{transform:translate(-102px,0)}
+  20%{transform:translate(-102px,0) rotate(6deg)}
+  25%{transform:translate(-96px,0) rotate(13deg)} 30%{transform:translate(-100px,0) rotate(8deg)}
+  35%{transform:translate(-94px,0) rotate(15deg)} 40%{transform:translate(-99px,0) rotate(9deg)}
+  45%{transform:translate(-92px,0) rotate(16deg)} 52%{transform:translate(-97px,0) rotate(10deg)}
+  56%{transform:translate(-70px,6px) rotate(26deg)} 62%{transform:translate(-64px,4px) rotate(8deg)}
+  70%{transform:translate(-64px,0) rotate(0)}
+  80%{transform:translate(-64px,0) scaleY(.88)}
+  88%{transform:translate(-128px,-230px) rotate(-12deg) scale(.6);opacity:1}
+  96%{transform:translate(-143px,-262px) rotate(-14deg) scale(.45);opacity:0}
+  100%{transform:translate(-143px,-262px) scale(.45);opacity:0}
+}
+.opening .sweat{animation:sweat 1.1s .5s ease-out forwards}
+@keyframes sweat{0%{opacity:0;transform:translateY(-4px)}15%,85%{opacity:1}100%{opacity:0;transform:translateY(6px)}}
+.opening #heave{animation:heave 1.1s .5s ease-out forwards}
+@keyframes heave{0%{opacity:0;transform:scale(.4)}15%{opacity:1;transform:scale(1.08)}25%,45%,65%{transform:scale(.95)}35%,55%,75%{transform:scale(1.05)}90%{opacity:1}100%{opacity:0;transform:scale(1)}}
+.opening #seal{animation:sealPop .55s 1.6s cubic-bezier(.3,.6,.5,1) forwards}
+@keyframes sealPop{0%{transform:none}40%{transform:translateY(-70px) rotate(-180deg) scale(1.1)}100%{transform:translate(-40px,-30px) rotate(-320deg) scale(.4);opacity:0}}
+.opening #flapFront{animation:flapShut .25s 1.65s ease-in forwards}
+.opening #flapBack{animation:flapUp .3s 1.88s ease-out forwards}
 @keyframes flapShut{to{transform:scaleY(0)}}
 @keyframes flapUp{to{transform:scaleY(1)}}
-@keyframes cardUp{to{transform:translateY(-118px)}}
-@keyframes away{to{opacity:0;transform:scale(1.04)}}
+/* 紙飛機：飛出 2.0–2.6s，載人 3.0s，飛走 3.1–4.2s */
+.opening #plane{animation:planeOut .6s 2.0s cubic-bezier(.2,.8,.3,1.2) forwards, planeAway 1.15s 3.05s cubic-bezier(.5,0,.7,.6) forwards}
+@keyframes planeOut{0%{opacity:0;transform:translate(300px,330px) scale(.3) rotate(-30deg)}30%{opacity:1}100%{opacity:1;transform:translate(300px,150px) scale(1) rotate(-4deg)}}
+@keyframes planeAway{
+  0%{opacity:1;transform:translate(300px,150px) scale(1) rotate(-4deg)}
+  10%{transform:translate(304px,160px) scale(1) rotate(2deg)}
+  40%{transform:translate(400px,120px) scale(.95) rotate(-10deg)}
+  70%{transform:translate(520px,40px) scale(.8) rotate(-20deg)}
+  100%{opacity:1;transform:translate(740px,-110px) scale(.6) rotate(-26deg)}
+}
+.opening #plane .riders{animation:fadeInQuick .2s 2.95s forwards}
+.opening #plane .wind{animation:wind .9s 3.2s ease-out forwards}
+@keyframes fadeInQuick{to{opacity:1}}
+@keyframes wind{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+.opening .th1{animation:th .7s 3.35s ease-out forwards}
+.opening .th2{animation:th .7s 3.55s ease-out forwards}
+.opening .th3{animation:th .7s 3.75s ease-out forwards}
+.opening .th4{animation:th .7s 3.92s ease-out forwards}
+@keyframes th{0%{opacity:0;transform:scale(.3)}30%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(.8) translateY(8px)}}
+.opening .landing .btn,.opening .skip{opacity:0;pointer-events:none;animation:none;transition:opacity .3s}
+.opening .landing{animation:away .4s 3.95s ease-in forwards}
+@keyframes away{to{opacity:0;transform:scale(1.03)}}
 
 /* ---------- Invitation ---------- */
 .invite{display:none;max-width:660px;margin:0 auto;padding:28px 16px 120px}
