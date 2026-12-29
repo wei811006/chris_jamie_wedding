@@ -6,9 +6,9 @@
  */
 window.CONTENT = {
   photos: [
-    { src: 'images/wedding-1.webp', alt: 'Chris 與 Jamie 的婚紗照：新郎手捧白色花束，新娘身穿白紗', caption: '♡ 01' },
-    { src: 'images/wedding-2.webp', alt: 'Chris 與 Jamie 在教堂大門前的婚紗照，新郎手捧白色花束挽著新娘', caption: '♡ 02' },
-    { src: 'images/wedding-3.webp', alt: 'Chris 在教堂階梯前抱起 Jamie，Jamie 開心地舉手揮舞', caption: '♡ 03' }
+    { src: 'images/wedding-1.webp', alt: '駿傑與芸巧的婚紗照：新郎手捧白色花束，新娘身穿白紗', caption: '♡ 01' },
+    { src: 'images/wedding-2.webp', alt: '駿傑與芸巧在教堂大門前的婚紗照，新郎手捧白色花束挽著新娘', caption: '♡ 02' },
+    { src: 'images/wedding-3.webp', alt: '駿傑在教堂階梯前抱起芸巧，芸巧開心地舉手揮舞', caption: '♡ 03' }
   ],
   transit: {
     mrt: [

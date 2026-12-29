@@ -35,7 +35,7 @@
 
 ## 5. 部署與整合驗證
 
-- [ ] 5.1 推上 GitHub 並啟用 GitHub Pages，確認公開網址可開啟
+- [x] 5.1 推上 GitHub 並啟用 GitHub Pages，確認公開網址可開啟
 - [ ] 5.2 以 iPhone Safari、Android Chrome、LINE 內建瀏覽器各送出一筆（會出席＋都要、無法出席＋都不要），確認 Sheet 各欄位正確且時間為台北時間
 - [ ] 5.3 清除測試資料列，交付新人網址與 Sheet
 

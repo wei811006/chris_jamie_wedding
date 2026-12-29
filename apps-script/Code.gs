@@ -1,5 +1,5 @@
 /**
- * Chris & Jamie 婚禮出席回覆 — Google Apps Script 後端
+ * 駿傑 & 芸巧婚禮出席回覆 — Google Apps Script 後端
  *
  * 使用方式（詳見 docs/SETUP.md）：
  *   1. 在 Google Sheet 中開啟「擴充功能 → Apps Script」，把本檔內容整個貼上。
