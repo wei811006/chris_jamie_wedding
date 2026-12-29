@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>確認信預覽 · MOCKUP</title>
+<style>
+  body{margin:0;background:#E9E6DF;font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;color:#2B3560}
+  .bar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;background:#FFF6C8;border-bottom:1.5px dashed #C9A400;font-size:14px}
+  .bar b{letter-spacing:2px;color:#8A6D00}
+  .bar button{font:inherit;padding:4px 10px;border:1.5px solid #2B3560;border-radius:8px;background:#fff;cursor:pointer}
+  .bar button[aria-pressed="true"]{background:#2B3560;color:#fff}
+  .client{max-width:680px;margin:18px auto;background:#fff;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.08);overflow:hidden}
+  .head{padding:16px 20px;border-bottom:1px solid #eee;font-size:14px;line-height:1.7}
+  .head .subj{font-size:18px;font-weight:700;margin-bottom:6px}
+  .head .k{color:#888;display:inline-block;width:56px}
+  .body{padding:0}
+  details{max-width:680px;margin:0 auto 30px;font-size:14px}
+  details pre{white-space:pre-wrap;background:#fff;border-radius:10px;padding:16px;line-height:1.7;font-family:inherit}
+  @media (max-width:480px){.client{margin:10px 6px;border-radius:8px}.head{padding:12px 14px}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>MOCKUP</b> 確認信預覽：
+  <button type="button" data-s="yes" aria-pressed="true">會出席範例</button>
+  <button type="button" data-s="no" aria-pressed="false">無法出席範例</button>
+  <button type="button" data-s="mine" aria-pressed="false" id="mineBtn" hidden>剛剛填的資料</button>
+</div>
+
+<div class="client">
+  <div class="head">
+    <div class="subj" id="subj"></div>
+    <div><span class="k">寄件人</span>駿傑 &amp; 芸巧 &lt;試算表擁有者的 Gmail&gt;</div>
+    <div><span class="k">收件人</span><span id="to"></span></div>
+  </div>
+  <div class="body" id="mail"></div>
+</div>
+<details>
+  <summary>純文字版本（給不顯示 HTML 的郵件軟體）</summary>
+  <pre id="text"></pre>
+</details>
+
+<script>
+/* ===== 正式版會把這段搬進 apps-script/Code.gs（buildConfirmEmail_） ===== */
+const SITE_URL = 'https://wei811006.github.io/chris_jamie_wedding/';
+const MAP_URL = 'https://www.google.com/maps/search/?api=1&query=%E5%8F%B0%E5%8C%97%E5%96%9C%E4%BE%86%E7%99%BB%E5%A4%A7%E9%A3%AF%E5%BA%97';
+
+function escHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function confirmRows(d) {
+  const yes = d.attending === '會出席';
+  const rows = [['姓名', d.name], ['親友別', d.side], ['是否出席', d.attending]];
+  if (yes) rows.push(
+    ['出席人數', d.guests + ' 位'],
+    ['素食', Number(d.vegetarian) > 0 ? d.vegetarian + ' 份' : '不用'],
+    ['兒童椅', Number(d.childSeats) > 0 ? d.childSeats + ' 張' : '不用']
+  );
+  rows.push(['喜帖形式', d.invitation]);
+  if (d.address) rows.push(['郵寄地址', d.address]);
+  rows.push(['給新人的話', d.message || '（沒有留言）']);
+  return rows;
+}
+
+function buildConfirmEmail(d) {
+  const yes = d.attending === '會出席';
+  const subject = '已收到你的出席回覆 ♡ 駿傑 & 芸巧 2027.03.13';
+  const lead = yes
+    ? `謝謝你的回覆！我們已經幫你保留 <b style="color:#A9413A">${escHtml(d.guests)}</b> 個位子，3 月 13 日見 ♡`
+    : '謝謝你特地回覆。雖然這次不能見面，你的祝福我們都收到了 ♡';
+  const rows = confirmRows(d).map(([k, v]) =>
+    `<tr><td style="padding:8px 0;width:92px;color:#5A6390;font-size:14px;vertical-align:top;border-bottom:1px dashed #E3DCCB">${k}</td>` +
+    `<td style="padding:8px 0;font-size:15px;color:#2B3560;border-bottom:1px dashed #E3DCCB;white-space:pre-wrap">${escHtml(v)}</td></tr>`).join('');
+  const event = yes ? `
+    <tr><td style="padding:22px 28px 0">
+      <div style="font-size:16px;font-weight:700;margin-bottom:8px">婚宴資訊</div>
+      <div style="font-size:15px;line-height:1.8">
+        2027 年 3 月 13 日（星期六）<br>
+        <b style="color:#A9413A">12:00 入場・12:30 準時開席</b><br>
+        台北喜來登大飯店<br>
+        <span style="color:#5A6390;font-size:14px">台北市中正區忠孝東路一段 12 號</span><br>
+        <a href="${MAP_URL}" style="color:#A9413A;font-size:14px">在 Google 地圖開啟 →</a>
+      </div>
+    </td></tr>` : '';
+  const html = `<!DOCTYPE html><html><body style="margin:0;padding:0;background:#F4EFE4">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4EFE4;padding:24px 12px;font-family:'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif;color:#2B3560">
+<tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FFFDF8;border:2px solid #2B3560;border-radius:14px">
+  <tr><td style="padding:28px 28px 6px;text-align:center">
+    <div style="font-size:12px;letter-spacing:4px;color:#5A6390">WE'RE GETTING MARRIED</div>
+    <div style="font-size:28px;font-weight:700;margin-top:6px;letter-spacing:2px">駿傑 <span style="color:#C9574A">♥</span> 芸巧</div>
+  </td></tr>
+  <tr><td style="padding:18px 28px 0;font-size:16px;line-height:1.8">
+    ${escHtml(d.name)} 你好：<br>${lead}
+  </td></tr>
+  <tr><td style="padding:22px 28px 0">
+    <div style="font-size:16px;font-weight:700;margin-bottom:4px">你這次填寫的內容</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>
+  </td></tr>
+  ${event}
+  <tr><td style="padding:24px 28px 4px;font-size:15px;line-height:1.8">
+    填錯或想修改？回到網站重新填寫一次就好，我們會以<b>最新的一筆</b>為準。
+  </td></tr>
+  <tr><td style="padding:12px 28px 28px;text-align:center">
+    <a href="${SITE_URL}" style="display:inline-block;padding:12px 26px;background:#C9574A;color:#fff;text-decoration:none;border-radius:10px;border:2px solid #2B3560;font-size:16px;font-weight:700">回到喜帖網站</a>
+  </td></tr>
+</table>
+<div style="max-width:560px;font-size:12px;color:#8C8FA6;line-height:1.7;padding:14px 8px 0;text-align:center">這封信由喜帖網站自動寄出。有任何問題，直接回覆這封信就能聯絡到我們。</div>
+</td></tr></table></body></html>`;
+
+  const text = [
+    `${d.name} 你好：`,
+    yes ? `謝謝你的回覆！我們已經幫你保留 ${d.guests} 個位子，3 月 13 日見 ♡` : '謝謝你特地回覆。雖然這次不能見面，你的祝福我們都收到了 ♡',
+    '',
+    '【你這次填寫的內容】',
+    ...confirmRows(d).map(([k, v]) => `${k}：${v}`),
+    ...(yes ? ['', '【婚宴資訊】', '2027 年 3 月 13 日（星期六）12:00 入場・12:30 準時開席', '台北喜來登大飯店（台北市中正區忠孝東路一段 12 號）', MAP_URL] : []),
+    '',
+    '填錯或想修改？回到網站重新填寫一次就好，我們會以最新的一筆為準。',
+    SITE_URL,
+    '',
+    '駿傑 & 芸巧'
+  ].join('\n');
+  return { subject, html, text };
+}
+/* ===== 以上 ===== */
+
+const SAMPLES = {
+  yes: { name: '王小明', side: '男方親友', attending: '會出席', guests: 2, vegetarian: 1, childSeats: 0, invitation: '紙本喜帖', email: 'xiaoming@example.com', address: '100 台北市中正區忠孝東路一段 12 號', message: '恭喜恭喜！<b>新婚快樂</b>，那天一定要喝一杯 🍻' },
+  no: { name: '林阿姨', side: '女方親友', attending: '無法出席', guests: '', vegetarian: '', childSeats: '', invitation: '都不要', email: 'auntie@example.com', address: '', message: '' }
+};
+let mine = null;
+try { mine = JSON.parse(sessionStorage.getItem('rsvpMock') || 'null'); } catch (e) {}
+if (mine && mine.email) { SAMPLES.mine = mine; document.getElementById('mineBtn').hidden = false; }
+
+function show(key) {
+  const d = SAMPLES[key];
+  const m = buildConfirmEmail(d);
+  document.getElementById('subj').textContent = m.subject;
+  document.getElementById('to').textContent = d.email;
+  const frame = document.createElement('iframe');
+  frame.setAttribute('title', '確認信內容');
+  frame.style.cssText = 'width:100%;border:0;display:block';
+  const box = document.getElementById('mail');
+  box.replaceChildren(frame);
+  frame.srcdoc = m.html;
+  frame.onload = () => { frame.style.height = frame.contentDocument.documentElement.scrollHeight + 'px'; };
+  document.getElementById('text').textContent = m.text;
+  document.querySelectorAll('.bar button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === key)));
+}
+document.querySelectorAll('.bar button').forEach(b => b.addEventListener('click', () => show(b.dataset.s)));
+show(SAMPLES.mine ? 'mine' : 'yes');
+</script>
+</body>
+</html>

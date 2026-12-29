@@ -4,9 +4,12 @@ import vm from 'node:vm';
 
 const CODE = new URL('../Code.gs', import.meta.url);
 
-export function loadGas() {
+export function loadGas({ quota = 100, mailThrows = false, me = 'owner@example.com' } = {}) {
   const sheets = new Map();
   const lockLog = [];
+  const mails = [];
+  const cache = new Map();
+  const mail = { quota };
 
   const makeSheet = name => {
     const rows = [];
@@ -39,7 +42,23 @@ export function loadGas() {
       MimeType: { JSON: 'application/json' },
       createTextOutput: text => ({ text, mime: null, setMimeType(m) { this.mime = m; return this; } })
     },
+    MailApp: {
+      getRemainingDailyQuota: () => mail.quota,
+      sendEmail(opts) {
+        if (mailThrows) throw new Error('Service invoked too many times');
+        mail.quota -= 1;
+        mails.push({ ...opts });
+      }
+    },
+    CacheService: {
+      getScriptCache: () => ({
+        get: k => (cache.has(k) ? cache.get(k).v : null),
+        put: (k, v, ttl) => cache.set(k, { v, ttl })
+      })
+    },
+    Session: { getEffectiveUser: () => ({ getEmail: () => me }) },
     Logger: { log() {} },
+    console: { error() {}, log() {} },
     JSON, Math, Number, String, Date, isFinite
   };
   vm.createContext(ctx);
@@ -49,5 +68,5 @@ export function loadGas() {
     const out = ctx.doPost({ postData: { contents: typeof body === 'string' ? body : JSON.stringify(body) } });
     return { ...JSON.parse(out.text), _mime: out.mime };
   };
-  return { ctx, sheets, lockLog, post, rows: () => (sheets.get('RSVP') || { rows: [] }).rows };
+  return { ctx, sheets, lockLog, mails, cache, mail, post, rows: () => (sheets.get('RSVP') || { rows: [] }).rows };
 }

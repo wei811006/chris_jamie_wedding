@@ -489,13 +489,12 @@
         <div class="err">請選擇喜帖形式</div>
       </div>
 
-      <div class="reveal" id="emailBlock" inert><div class="inner">
-        <div class="field subgroup" data-f="email">
-          <label class="label" for="email">Email <span class="opt">（寄電子喜帖用）</span></label>
-          <input class="text" id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com">
-          <div class="err">Email 格式好像怪怪的，再檢查一下</div>
-        </div>
-      </div></div>
+      <div class="field" data-f="email">
+        <label class="label" for="email">Email <span class="opt" id="emailOpt">（選填）</span></label>
+        <input class="text" id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" aria-describedby="emailHint">
+        <div class="hint" id="emailHint">填了會寄一封確認信給你，方便之後查看填了什麼 ♡</div>
+        <div class="err">Email 格式好像怪怪的，再檢查一下</div>
+      </div>
 
       <div class="reveal" id="addrBlock" inert><div class="inner">
         <div class="field subgroup" data-f="address">
@@ -537,6 +536,7 @@
       </svg>
       <h2 id="thanksTitle">收到你的回覆了！</h2>
       <p id="thanksMsg"></p>
+      <p class="mail-note" id="thanksMail" hidden></p>
       <button class="btn ghost" type="button" id="againBtn">幫家人再填一份</button>
     </div>
   </section>

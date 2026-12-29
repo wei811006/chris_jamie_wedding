@@ -52,7 +52,10 @@
     setOpen('#vegCount', attending && radio('vegNeed') === '需要');
     setOpen('#seatCount', attending && radio('seatNeed') === '需要');
     const inv = radio('invitation');
-    setOpen('#emailBlock', inv === '電子喜帖' || inv === '都要');
+    const needMail = inv === '電子喜帖' || inv === '都要';
+    $('#emailOpt').textContent = needMail ? '（寄電子喜帖和確認信）' : '（選填）';
+    $('#emailHint').textContent = needMail ? '電子喜帖和回覆確認信都會寄到這裡' : '填了會寄一封確認信給你，方便之後查看填了什麼 ♡';
+    $('#email').required = needMail;
     setOpen('#addrBlock', inv === '紙本喜帖' || inv === '都要');
     const g = stepVal('guests');
     $$('.stepper[data-bind="guests"]').forEach(st => { st.dataset.max = g; renderStepper(st); });
@@ -102,7 +105,8 @@
     }
     const inv = radio('invitation');
     if (!inv) mark('invitation');
-    if ((inv === '電子喜帖' || inv === '都要') && !EMAIL.test($('#email').value.trim())) mark('email');
+    const em = $('#email').value.trim();
+    if ((inv === '電子喜帖' || inv === '都要' || em) && !EMAIL.test(em)) mark('email');
     if ((inv === '紙本喜帖' || inv === '都要') && (!/^\d{3,6}$/.test($('#zip').value.trim()) || !$('#addr').value.trim())) mark('address');
     bad.forEach(f => f.classList.add('invalid'));
     if (bad[0]) bad[0].scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
@@ -112,7 +116,6 @@
   function payload() {
     const att = radio('attending') === '會出席';
     const inv = radio('invitation');
-    const wantMail = inv === '電子喜帖' || inv === '都要';
     const wantPost = inv === '紙本喜帖' || inv === '都要';
     return {
       name: $('#name').value.trim(),
@@ -122,7 +125,7 @@
       vegetarian: att ? (radio('vegNeed') === '需要' ? stepVal('vegetarian') : 0) : '',
       childSeats: att ? (radio('seatNeed') === '需要' ? stepVal('childSeats') : 0) : '',
       invitation: inv,
-      email: wantMail ? $('#email').value.trim() : '',
+      email: $('#email').value.trim(),
       address: wantPost ? `${$('#zip').value.trim()} ${$('#addr').value.trim()}` : '',
       message: msg.value.trim(),
       website: form.website.value
@@ -168,8 +171,8 @@
     btn.innerHTML = spinner + '傳送中…';
     const data = payload();
     try {
-      await send(data);
-      showThanks(data);
+      const res = await send(data);
+      showThanks(data, res.mailed === true);
     } catch (err) {
       console.error('[rsvp] 送出失敗：', err);
       alertBox.classList.add('show');
@@ -182,12 +185,20 @@
   form.addEventListener('submit', e => { e.preventDefault(); submit(); });
   $('#retryBtn').addEventListener('click', submit);
 
-  function showThanks(d) {
+  function showThanks(d, mailed) {
     const yes = d.attending === '會出席';
     $('#thanksTitle').textContent = yes ? `${d.name}，收到囉！` : `謝謝你，${d.name}`;
     $('#thanksMsg').textContent = yes
       ? `已為你保留 ${d.guests} 個位子，3/13 見！`
       : '雖然這次不能見面，你的祝福我們都收到了 ♡';
+    const note = $('#thanksMail');
+    note.hidden = !(mailed && d.email);
+    note.replaceChildren();
+    if (!note.hidden) {
+      const b = document.createElement('b');
+      b.textContent = d.email;
+      note.append('確認信已寄到 ', b, '，沒看到的話可以找找垃圾信件匣');
+    }
     form.style.display = 'none';
     $('#thanks').classList.add('show');
     $('#rsvpCard').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });

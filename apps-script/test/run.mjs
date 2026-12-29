@@ -43,16 +43,18 @@ test('無法出席：人數、素食、兒童椅一律存為空', () => {
   assert.equal(res.ok, true);
   const row = g.rows()[1];
   assert.deepEqual(row.slice(4, 7), ['', '', '']);
-  assert.deepEqual(row.slice(8, 10), ['', ''], '都不要時不存 Email／地址');
+  assert.deepEqual(row.slice(8, 10), ['ming@example.com', ''], '都不要時不存地址，Email 為選填照存');
 });
 
-test('喜帖形式只保留對應的聯絡資訊', () => {
+test('喜帖形式只保留對應的地址；Email 有填就存', () => {
   const g = loadGas();
   g.post({ ...base(), invitation: '電子喜帖' });
   g.post({ ...base(), invitation: '紙本喜帖' });
-  const [, mail, post] = g.rows();
+  g.post({ ...base(), invitation: '紙本喜帖', email: '' });
+  const [, mail, post, postNoMail] = g.rows();
   assert.deepEqual(mail.slice(8, 10), ['ming@example.com', '']);
-  assert.deepEqual(post.slice(8, 10), ['', '100 台北市中正區忠孝東路一段 12 號']);
+  assert.deepEqual(post.slice(8, 10), ['ming@example.com', '100 台北市中正區忠孝東路一段 12 號']);
+  assert.deepEqual(postNoMail.slice(8, 10), ['', '100 台北市中正區忠孝東路一段 12 號']);
 });
 
 const invalid = [
@@ -68,6 +70,8 @@ const invalid = [
   ['缺少素食欄位', { vegetarian: '' }],
   ['喜帖形式不合法', { invitation: '飛鴿傳書' }],
   ['Email 格式錯誤', { invitation: '電子喜帖', email: 'abc@' }],
+  ['電子喜帖未填 Email', { invitation: '電子喜帖', email: '' }],
+  ['選填 Email 格式錯誤', { invitation: '都不要', email: 'abc@' }],
   ['地址缺郵遞區號', { invitation: '紙本喜帖', address: '台北市中正區' }],
   ['想說的話超過 500 字', { message: 'a'.repeat(501) }]
 ];
@@ -114,10 +118,94 @@ test('每筆寫入都取得並釋放 script lock；多筆送出各自成列', ()
   assert.deepEqual(g.rows().slice(1).map(r => r[1]), ['A', 'B']);
 });
 
-test('testWrite() 寫入一筆 [測試] 資料', () => {
-  const g = loadGas();
+test('testWrite() 寫入一筆 [測試] 資料，確認信寄到自己的信箱', () => {
+  const g = loadGas({ me: 'owner@example.com' });
   g.ctx.testWrite();
   assert.equal(g.rows()[1][1], '[測試]');
+  assert.equal(g.mails.length, 1);
+  assert.equal(g.mails[0].to, 'owner@example.com');
+});
+
+/* ===== 確認信 ===== */
+
+test('有 Email：寫入後寄確認信，回應 mailed:true', () => {
+  const g = loadGas();
+  const res = g.post(base());
+  assert.deepEqual([res.ok, res.mailed], [true, true]);
+  assert.equal(g.rows().length, 2);
+  const m = g.mails[0];
+  assert.equal(m.to, 'ming@example.com');
+  assert.equal(m.name, '駿傑 & 芸巧');
+  assert.equal(m.subject, '已收到你的出席回覆 ♡ 駿傑 & 芸巧 2027.03.13');
+  for (const s of ['王小明', '男方親友', '3 位', '1 份', '1 張', '都要', '100 台北市中正區忠孝東路一段 12 號', '新婚快樂！', '12:30 準時開席', 'wei811006.github.io/chris_jamie_wedding']) {
+    assert.ok(m.htmlBody.includes(s), `HTML 應包含 ${s}`);
+    assert.ok(m.body.includes(s), `純文字應包含 ${s}`);
+  }
+  assert.ok(!('cc' in m) && !('bcc' in m) && !('attachments' in m), '不帶副本或附件');
+});
+
+test('無法出席：信中不列人數與婚宴資訊', () => {
+  const g = loadGas();
+  g.post({ ...base(), attending: '無法出席', invitation: '都不要' });
+  const m = g.mails[0];
+  assert.ok(m.body.includes('雖然這次不能見面'));
+  assert.ok(!m.body.includes('出席人數') && !m.body.includes('婚宴資訊'));
+});
+
+test('沒填 Email：只寫入不寄信，回應 mailed:false', () => {
+  const g = loadGas();
+  const res = g.post({ ...base(), invitation: '紙本喜帖', email: '' });
+  assert.deepEqual([res.ok, res.mailed], [true, false]);
+  assert.equal(g.rows().length, 2);
+  assert.equal(g.mails.length, 0);
+});
+
+test('留言含 HTML：信中跳脫成文字', () => {
+  const g = loadGas();
+  g.post({ ...base(), name: '<img src=x>', message: '<b>恭喜</b> & "乾杯"' });
+  const html = g.mails[0].htmlBody;
+  assert.ok(html.includes('&lt;b&gt;恭喜&lt;/b&gt; &amp; &quot;乾杯&quot;'));
+  assert.ok(html.includes('&lt;img src=x&gt;'));
+  assert.ok(!html.includes('<img src=x>') && !html.includes('<b>恭喜</b>'));
+});
+
+test('每日額度用完：照常寫入，mailed:false', () => {
+  const g = loadGas({ quota: 0 });
+  const res = g.post(base());
+  assert.deepEqual([res.ok, res.mailed], [true, false]);
+  assert.equal(g.rows().length, 2);
+  assert.equal(g.mails.length, 0);
+});
+
+test('寄信丟出錯誤：照常寫入，mailed:false', () => {
+  const g = loadGas({ mailThrows: true });
+  const res = g.post(base());
+  assert.deepEqual([res.ok, res.mailed], [true, false]);
+  assert.equal(g.rows().length, 2);
+});
+
+test('同一個 Email（不分大小寫）10 分鐘內只寄一封', () => {
+  const g = loadGas();
+  assert.equal(g.post(base()).mailed, true);
+  const res = g.post({ ...base(), email: 'MING@Example.com' });
+  assert.deepEqual([res.ok, res.mailed], [true, false]);
+  assert.equal(g.rows().length, 3, '兩筆都寫入');
+  assert.equal(g.mails.length, 1);
+  assert.equal(g.cache.get('mail:ming@example.com').ttl, 600);
+  assert.equal(g.post({ ...base(), email: 'other@example.com' }).mailed, true, '不同 Email 不受影響');
+});
+
+test('誘餌欄位有值：不寄信', () => {
+  const g = loadGas();
+  const res = g.post({ ...base(), website: 'http://spam' });
+  assert.deepEqual([res.ok, res.mailed], [true, false]);
+  assert.equal(g.mails.length, 0);
+});
+
+test('驗證失敗：不寄信', () => {
+  const g = loadGas();
+  g.post({ ...base(), guests: 0 });
+  assert.equal(g.mails.length, 0);
 });
 
 test('doGet 回應服務狀態', () => {

@@ -239,6 +239,10 @@ button,input,textarea{font-family:inherit;color:inherit}
 .field > .label{display:block;font-weight:700;font-size:1.15rem;margin-bottom:8px}
 .field > .label .opt{font-weight:400;font-size:.9rem;color:var(--ink-soft);margin-left:4px}
 .field .hint{font-size:.9rem;color:var(--ink-soft);margin-top:4px}
+.thanks .mail-note{font-size:.95rem;color:var(--ink-soft);margin-top:10px;line-height:1.7}
+.thanks .mail-note b{color:var(--ink)}
+.thanks .mail-note[hidden]{display:none}
+.thanks .mock-link{color:#8A6D00;font-size:.9rem}
 .err{display:none;color:var(--red-d);font-size:.95rem;margin-top:6px}
 .err::before{content:"✎ "}
 .field.invalid .err{display:block}
@@ -937,13 +941,12 @@ footer{text-align:center;color:var(--ink-soft);font-size:.95rem;margin-top:10px}
         <div class="err">請選擇喜帖形式</div>
       </div>
 
-      <div class="reveal" id="emailBlock" inert><div class="inner">
-        <div class="field subgroup" data-f="email">
-          <label class="label" for="email">Email <span class="opt">（寄電子喜帖用）</span></label>
-          <input class="text" id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com">
-          <div class="err">Email 格式好像怪怪的，再檢查一下</div>
-        </div>
-      </div></div>
+      <div class="field" data-f="email">
+        <label class="label" for="email">Email <span class="opt" id="emailOpt">（選填）</span></label>
+        <input class="text" id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" aria-describedby="emailHint">
+        <div class="hint" id="emailHint">填了會寄一封確認信給你，方便之後查看填了什麼 ♡</div>
+        <div class="err">Email 格式好像怪怪的，再檢查一下</div>
+      </div>
 
       <div class="reveal" id="addrBlock" inert><div class="inner">
         <div class="field subgroup" data-f="address">
@@ -985,6 +988,7 @@ footer{text-align:center;color:var(--ink-soft);font-size:.95rem;margin-top:10px}
       </svg>
       <h2 id="thanksTitle">收到你的回覆了！</h2>
       <p id="thanksMsg"></p>
+      <p class="mail-note" id="thanksMail" hidden></p>
       <div class="sheet" id="sheetPreview"></div>
       <button class="btn ghost" type="button" id="againBtn">幫家人再填一份</button>
     </div>
@@ -1059,7 +1063,10 @@ footer{text-align:center;color:var(--ink-soft);font-size:.95rem;margin-top:10px}
     setOpen('#vegCount', attending && radio('vegNeed') === '需要');
     setOpen('#seatCount', attending && radio('seatNeed') === '需要');
     const inv = radio('invitation');
-    setOpen('#emailBlock', inv === '電子喜帖' || inv === '都要');
+    const needMail = inv === '電子喜帖' || inv === '都要';
+    $('#emailOpt').textContent = needMail ? '（寄電子喜帖和確認信）' : '（選填）';
+    $('#emailHint').textContent = needMail ? '電子喜帖和回覆確認信都會寄到這裡' : '填了會寄一封確認信給你，方便之後查看填了什麼 ♡';
+    $('#email').required = needMail;
     setOpen('#addrBlock', inv === '紙本喜帖' || inv === '都要');
     const g = stepVal('guests');
     $$('.stepper[data-bind="guests"]').forEach(st => { st.dataset.max = g; renderStepper(st); });
@@ -1109,7 +1116,8 @@ footer{text-align:center;color:var(--ink-soft);font-size:.95rem;margin-top:10px}
     }
     const inv = radio('invitation');
     if (!inv) mark('invitation');
-    if ((inv === '電子喜帖' || inv === '都要') && !EMAIL.test($('#email').value.trim())) mark('email');
+    const em = $('#email').value.trim();
+    if ((inv === '電子喜帖' || inv === '都要' || em) && !EMAIL.test(em)) mark('email');
     if ((inv === '紙本喜帖' || inv === '都要') && (!/^\d{3,6}$/.test($('#zip').value.trim()) || !$('#addr').value.trim())) mark('address');
     bad.forEach(f => f.classList.add('invalid'));
     if (bad[0]) bad[0].scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
@@ -1119,7 +1127,6 @@ footer{text-align:center;color:var(--ink-soft);font-size:.95rem;margin-top:10px}
   function payload() {
     const att = radio('attending') === '會出席';
     const inv = radio('invitation');
-    const wantMail = inv === '電子喜帖' || inv === '都要';
     const wantPost = inv === '紙本喜帖' || inv === '都要';
     return {
       name: $('#name').value.trim(),
@@ -1129,7 +1136,7 @@ footer{text-align:center;color:var(--ink-soft);font-size:.95rem;margin-top:10px}
       vegetarian: att ? (radio('vegNeed') === '需要' ? stepVal('vegetarian') : 0) : '',
       childSeats: att ? (radio('seatNeed') === '需要' ? stepVal('childSeats') : 0) : '',
       invitation: inv,
-      email: wantMail ? $('#email').value.trim() : '',
+      email: $('#email').value.trim(),
       address: wantPost ? `${$('#zip').value.trim()} ${$('#addr').value.trim()}` : '',
       message: msg.value.trim(),
       website: form.website.value
@@ -1168,6 +1175,12 @@ footer{text-align:center;color:var(--ink-soft);font-size:.95rem;margin-top:10px}
     $('#thanksMsg').innerHTML = yes
       ? `已為你保留 <b>${d.guests}</b> 個位子，3/13 見！`
       : '雖然這次不能見面，你的祝福我們都收到了 ♡';
+    const mailed = !!d.email; // 正式版依 Apps Script 回應的 mailed
+    $('#thanksMail').hidden = !mailed;
+    $('#thanksMail').innerHTML = mailed
+      ? `確認信已寄到 <b>${esc(d.email)}</b>，沒看到的話可以找找垃圾信件匣<br><a class="mock-link" href="email.html" target="_blank" rel="noopener">（MOCKUP）看看這封確認信長怎樣 →</a>`
+      : '';
+    try { sessionStorage.setItem('rsvpMock', JSON.stringify(d)); } catch (e) {}
     const now = new Date().toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', hour12: false });
     const rows = [
       ['送出時間', now], ['姓名', d.name], ['親友別', d.side], ['是否出席', d.attending],
