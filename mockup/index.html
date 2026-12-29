@@ -646,7 +646,7 @@ footer{text-align:center;color:var(--ink-soft);font-size:.95rem;margin-top:10px}
     <ul class="info">
       <li>
         <svg viewBox="0 0 36 36" fill="none" stroke="#2B3560" stroke-width="2" stroke-linecap="round" filter="url(#rough)"><circle cx="18" cy="18" r="13" fill="#FFF1D6"/><path d="M18 10 v8 l6 4"/></svg>
-        <div><div class="k">日期・時間</div><div class="v">2027 年 3 月 13 日（星期六）</div><div class="s">中午 12:00 入席</div></div>
+        <div><div class="k">日期・時間</div><div class="v">2027 年 3 月 13 日（星期六）</div><div class="s">12:00 入場・12:30 準時開席</div></div>
       </li>
       <li>
         <svg viewBox="0 0 36 36" fill="none" stroke="#2B3560" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" filter="url(#rough)"><path d="M18 33 C10 23 7 18 7 13 a11 11 0 0 1 22 0 c0 5 -3 10 -11 20z" fill="#F6DAD3"/><circle cx="18" cy="13" r="4"/></svg>
@@ -701,6 +701,10 @@ footer{text-align:center;color:var(--ink-soft);font-size:.95rem;margin-top:10px}
             <path d="M386 -10 V142 M452 -10 V142 M386 198 V370 M452 198 V370"/>
           </g>
           <path d="M0 170 H380 M458 170 H600 M419 0 V136 M419 204 V360" stroke="#CFC6B2" stroke-width="2" stroke-dasharray="10 9"/>
+          <!-- 鎮江街1巷（停車場入口巷） -->
+          <rect x="-10" y="336" width="397" height="20" fill="#FFFDF8"/>
+          <path d="M-10 336 H386 M-10 356 H386" stroke="#2B3560" stroke-width="1.6" fill="none" filter="url(#rough)"/>
+          <text class="lbl-s" x="150" y="351" font-size="12" fill="#5A6390" letter-spacing="2">鎮江街1巷</text>
           <g stroke="#2B3560" stroke-width="3" opacity=".25">
             <path d="M392 136 h6 M404 136 h6 M416 136 h6 M428 136 h6 M440 136 h6"/>
             <path d="M380 150 v6 M380 162 v6 M380 174 v6 M380 186 v6"/>
@@ -738,7 +742,7 @@ footer{text-align:center;color:var(--ink-soft);font-size:.95rem;margin-top:10px}
             <path d="M0 -13 L5 3 L0 0 L-5 3 Z" fill="#C9574A"/>
             <text y="-21" text-anchor="middle" font-size="11" fill="#2B3560" stroke="none">N</text>
           </g>
-          <g transform="translate(22 336) rotate(-6)">
+          <g transform="translate(22 316) rotate(-6)">
             <rect x="0" y="-16" width="64" height="24" rx="4" fill="none" stroke="#C9574A" stroke-width="2" stroke-dasharray="4 2"/>
             <text x="32" y="1" text-anchor="middle" font-size="13" fill="#C9574A" font-weight="700">示意圖</text>
           </g>
@@ -807,17 +811,17 @@ footer{text-align:center;color:var(--ink-soft);font-size:.95rem;margin-top:10px}
 
           <!-- ===== route: CAR ===== -->
           <g class="route" data-mode="car">
-            <path id="r-car-ride" d="M434 -40 V246 Q434 262 420 262 H412" fill="none"/>
-            <path id="r-car-walk" d="M379 248 V214 Q379 205 352 204" fill="none"/>
-            <path class="trail" d="M379 248 V214 Q379 205 352 204" stroke="#C9574A" data-r="2.2" fill="none"/>
+            <path id="r-car-ride" d="M404 -40 V332 Q404 346 390 346 H372" fill="none"/>
+            <path id="r-car-walk" d="M352 334 Q380 330 380 306 V268" fill="none"/>
+            <path class="trail" d="M352 334 Q380 330 380 306 V268" stroke="#C9574A" data-r="2.2" fill="none"/>
             <g class="pop">
-              <rect x="368" y="250" width="22" height="22" rx="4" fill="#3C78C3" stroke="#2B3560" stroke-width="1.6"/>
-              <text x="379" y="266" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">P</text>
+              <rect x="335" y="335" width="22" height="22" rx="4" fill="#3C78C3" stroke="#2B3560" stroke-width="1.6"/>
+              <text x="346" y="351" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">P</text>
             </g>
             <g class="pop bubble">
-              <path d="M462 236 h126 a6 6 0 0 1 6 6 v36 a6 6 0 0 1 -6 6 h-126 a6 6 0 0 1 -6 -6 v-36 a6 6 0 0 1 6 -6 Z" fill="#FFFDF8" stroke="#2B3560" stroke-width="1.6"/>
-              <text x="525" y="256" text-anchor="middle" font-size="13" fill="#2B3560">飯店停車場入口</text>
-              <text x="525" y="275" text-anchor="middle" font-size="12" fill="#6B5300">位置待確認</text>
+              <path d="M462 296 h126 a6 6 0 0 1 6 6 v36 a6 6 0 0 1 -6 6 h-126 a6 6 0 0 1 -6 -6 v-36 a6 6 0 0 1 6 -6 Z" fill="#FFFDF8" stroke="#2B3560" stroke-width="1.6"/>
+              <text x="525" y="316" text-anchor="middle" font-size="13" fill="#2B3560">停車場入口</text>
+              <text x="525" y="335" text-anchor="middle" font-size="12" fill="#A9413A">鎮江街1巷・免費停車</text>
             </g>
             <g class="mover ride">
               <g transform="scale(-1 1)"><path d="M-18 6 v-6 l5 -8 h22 l7 8 v6 z" fill="#C9574A" stroke="#2B3560" stroke-width="1.8" stroke-linejoin="round"/>
@@ -954,7 +958,7 @@ footer{text-align:center;color:var(--ink-soft);font-size:.95rem;margin-top:10px}
 
       <div class="field" data-f="message">
         <label class="label" for="message">想對新人說的話 <span class="opt">（選填）</span></label>
-        <textarea class="text" id="message" name="message" maxlength="500" placeholder="祝福、回憶、或是想點的歌都可以寫在這裡 ♡"></textarea>
+        <textarea class="text" id="message" name="message" maxlength="500" placeholder="祝福、回憶、或是想喝的酒都可以寫在這裡 ♡"></textarea>
         <div class="counter"><span id="count">0</span>/500</div>
       </div>
 
@@ -1225,8 +1229,8 @@ window.CONTENT = {
     ],
     car: [
       '導航設定「<b>台北喜來登大飯店</b>」（忠孝東路一段 12 號）',
-      '由<b>林森南路</b>進入飯店停車場 <span class="tbd">入口待確認</span>',
-      '<span class="note">婚宴賓客停車優惠 <span class="tbd">時數待確認</span></span>'
+      '進入<b>林森南路</b>後，<b>第一個巷子右轉</b>（<b>鎮江街1巷</b>）即是停車場入口',
+      '當天參加婚宴的賓客<b>均免費停車</b>'
     ]
   },
   // 交通分頁上方的醒目提醒（選填）：key 是 mrt / bus / car，沒有就不顯示
