@@ -30,8 +30,8 @@
 ## 4. 資料寫入（rsvp-storage）
 
 - [x] 4.1 撰寫 `apps-script/Code.gs`：`doPost` 解析 JSON、伺服器端驗證、公式注入防護、誘餌欄位、`LockService`、自動建立「RSVP」工作表與標題列、JSON 回應
-- [ ] 4.2 撰寫測試函式 `testWrite()`，在 Apps Script 編輯器執行後確認 Sheet 新增「[測試]」列
-- [ ] 4.3 撰寫 `docs/SETUP.md`：建立 Sheet、貼上 Code.gs、執行 testWrite、部署 Web App（執行身分「我」、存取「任何人」）、更新部署保留 URL、填入 `config.js`，依文件從零操作一次確認可行
+- [x] 4.2 撰寫測試函式 `testWrite()`，在 Apps Script 編輯器執行後確認 Sheet 新增「[測試]」列
+- [x] 4.3 撰寫 `docs/SETUP.md`：建立 Sheet、貼上 Code.gs、執行 testWrite、部署 Web App（執行身分「我」、存取「任何人」）、更新部署保留 URL、填入 `config.js`，依文件從零操作一次確認可行
 
 ## 5. 部署與整合驗證
 
