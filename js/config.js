@@ -4,7 +4,7 @@
  */
 window.CONFIG = {
   // Google Apps Script Web App 的網址（部署後取得，結尾是 /exec）
-  APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbw0wxYu6CnZ7smDjgA4HEkcqzYhKhWQeWRBHPlK-6BPD9aJQ989JfbPz5Y23J0NzDXo/exec',
+  APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbzMQ5ThANM4aGRyIgx7DTqwNyyvlqP1_lCprq8G5lMaGjJ0EcutpAEnRDtai4uHeGP7Hw/exec',
 
   // 宴會廳名稱，例如「2 樓福廳」；留空則不顯示
   VENUE_HALL: '',
